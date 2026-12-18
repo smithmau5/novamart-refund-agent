@@ -1,0 +1,54 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gates:
+    name: Lint, Typecheck, Unit Tests & Terraform Validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Sync locked dependencies
+        run: uv sync --locked --extra lint
+
+      - name: Run Ruff linter
+        run: uv run ruff check app tests/unit tests/eval
+
+      - name: Run Mypy static type checker
+        run: uv run mypy app tests/unit
+
+      - name: Run deterministic unit tests
+        run: uv run pytest tests/unit/ -v
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.11.4"
+
+      - name: Validate Terraform configurations
+        run: |
+          terraform -chdir=deployment/terraform init -backend=false
+          terraform -chdir=deployment/terraform validate
+          terraform -chdir=deployment/terraform/single-project init -backend=false
+          terraform -chdir=deployment/terraform/single-project validate
+          terraform -chdir=deployment/terraform/cicd init -backend=false
+          terraform -chdir=deployment/terraform/cicd validate

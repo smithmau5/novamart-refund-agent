@@ -1,0 +1,21 @@
+name: novamart-refund-agent
+acli_version: 1.18.1
+agent_directory: app
+region: us-central1
+base_template: adk_python
+generated_at: '2026-12-18T20:40:34.947507+00:00'
+language: python
+framework: google-adk
+create_params:
+  root_agent_name: novamart_refund_agent
+  app_name: app
+  deployment_target: cloud_run
+  session_type: cloud_sql
+  cicd_runner: github_actions
+  is_a2a: true
+  agent_gateway: false
+  agent_guidance_filename: GEMINI.md
+  agent_runtime:
+    identity_default: agent_identity
+  cloud_run:
+    identity_default: agent_identity
